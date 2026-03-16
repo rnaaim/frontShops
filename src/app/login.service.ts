@@ -3,7 +3,15 @@ import {HttpClient, HttpClientModule, HttpHeaders, HttpParams,HttpResponse} from
 import {Observable} from 'rxjs/Observable';
 import 'rxjs/add/operator/map';
 import 'rxjs/add/operator/catch';
-import {tokenNotExpired} from 'angular2-jwt';
+function isTokenExpired(token: string): boolean {
+    if (!token) { return true; }
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload.exp < Date.now() / 1000;
+    } catch (e) {
+        return true;
+    }
+}
 
 @Injectable()
 export class LoginService {
@@ -57,7 +65,7 @@ export class LoginService {
     isLoggedIn() : boolean {
         //console.log(tokenNotExpired(localStorage.getItem('refreshToken')));
         //console.log(localStorage.getItem('loggedUser'))
-        if((localStorage.getItem('loggedUser')) && tokenNotExpired(localStorage.getItem('refreshToken')) == false){
+        if((localStorage.getItem('loggedUser')) && !isTokenExpired(localStorage.getItem('refreshToken'))){
             {
                 return true;
             }
